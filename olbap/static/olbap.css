@@ -1,0 +1,42 @@
+:root {
+  --fond: #000;
+  --texte: #ece6da;   /* blanc cassé */
+  --dim: #8f877b;
+  --braise: #ff5a3c;  /* rouge braise, éclairci pour rester lisible sur noir */
+  --orange: #f26b1d;
+  --ambre: #ffb000;
+  --or: #ffd34e;
+}
+
+html, body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font: 16px/1.45 "Cascadia Mono", "Cascadia Code", Consolas, "DejaVu Sans Mono", monospace;
+}
+
+body { padding: 12px 16px; min-height: 100dvh; box-sizing: border-box; }
+
+#prompt { display: flex; align-items: baseline; gap: 1ch; }
+#prompt label { white-space: nowrap; }
+#cmd {
+  flex: 1; min-width: 0; padding: 0;
+  background: none; border: 0; outline: 0;
+  color: var(--texte); font: inherit;  /* 16 px : évite le zoom automatique d'iOS */
+  caret-color: var(--ambre);
+  caret-shape: block;                  /* curseur plein là où le navigateur le permet */
+}
+
+#suggest { list-style: none; margin: .3em 0 0; padding: 0; max-width: 70ch; }
+#suggest li { padding: .55em 1ch; cursor: pointer; color: var(--dim); }
+#suggest li b { color: var(--orange); font-weight: normal; }
+#suggest li[aria-selected="true"] { background: #1c1408; color: var(--texte); box-shadow: inset 2px 0 var(--ambre); }
+
+#out { margin-top: 1.2em; max-width: 100ch; overflow-wrap: anywhere; }
+#out p { margin: 0 0 .6em; }
+#out ul { list-style: none; margin: 0; padding: 0; }
+#out li { margin: 0 0 .8em; }
+#out .titre { display: block; color: var(--or); }
+.dim { color: var(--dim); }
+.ok { color: var(--ambre); }
+.err { color: var(--braise); }

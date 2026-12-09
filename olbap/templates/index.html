@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#000000">
+  <title>olbap</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='olbap.css') }}">
+  <script src="{{ url_for('static', filename='olbap.js') }}" defer></script>
+</head>
+<body>
+  <form id="prompt" autocomplete="off">
+    <label for="cmd">c:\users\olbap&gt;</label>
+    <input id="cmd" autocapitalize="none" enterkeyhint="send" autofocus
+           role="combobox" aria-controls="suggest" aria-autocomplete="list" aria-expanded="false">
+  </form>
+  <ul id="suggest" role="listbox" aria-label="suggestions" hidden></ul>
+  <main id="out" aria-live="polite"><p class="dim">tape /info pour l'aide</p></main>
+  <script id="commands" type="application/json">{{ commands|tojson }}</script>
+</body>
+</html>

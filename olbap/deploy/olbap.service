@@ -1,0 +1,25 @@
+# Copié vers /etc/systemd/system/olbap.service
+[Unit]
+Description=olbap - terminal web personnel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=olbap
+Group=olbap
+EnvironmentFile=/etc/olbap/olbap.env
+WorkingDirectory=/opt/olbap/olbap
+ExecStart=/opt/olbap/olbap/.venv/bin/python app.py
+Restart=on-failure
+UMask=0007
+
+# Durcissement : le service ne voit pas /home et ne peut écrire que dans le coffre.
+# ReadWritePaths doit rester identique à OLBAP_VAULT.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/srv/olbap/vault
+
+[Install]
+WantedBy=multi-user.target
