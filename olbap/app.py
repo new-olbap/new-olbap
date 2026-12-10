@@ -6,6 +6,7 @@ jamais exécuté : aucun shell, aucun eval.
 """
 import hmac
 import os
+import socket
 import sys
 
 from flask import Flask, Response, jsonify, render_template, request
@@ -99,8 +100,21 @@ def run_command():
         return reply(False, f"erreur disque : {e.strerror} — rien n'est confirmé, la commande est remise dans le champ", status=500)
 
 
+def lan_ip():
+    """Adresse de cette machine sur le réseau local (celle à taper sur le téléphone)."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("10.255.255.255", 1))  # UDP : aucun paquet n'est envoyé, on demande juste quelle carte réseau servirait
+            return s.getsockname()[0]
+        except OSError:
+            return "IP-DE-CETTE-MACHINE"
+
+
 if __name__ == "__main__":
     from waitress import serve
 
-    print(f"olbap écoute sur http://{HOST}:{PORT} — coffre : {VAULT}")
+    print(f"olbap prêt — coffre : {VAULT}")
+    print(f"  sur cette machine : http://localhost:{PORT}")
+    if HOST != "127.0.0.1":
+        print(f"  depuis le téléphone (même Wi-Fi) : http://{lan_ip()}:{PORT}   ← bien « http », pas « https »")
     serve(app, host=HOST, port=PORT)

@@ -70,19 +70,55 @@ olbap/
 
 Il n'y a pas de base de données. Obsidian sous Windows ouvre directement ce dossier par le partage Samba. Les sauvegardes arrivent en V2.
 
-## Lancer en développement (sur n'importe quelle machine)
+## Essayer maintenant sur ton PC Windows, puis depuis le téléphone
 
-```bash
-cd olbap
-python3 -m venv .venv && . .venv/bin/activate      # Windows : py -m venv .venv ; .venv\Scripts\activate
-pip install -r requirements.txt
-mkdir -p ~/olbap-coffre
-OLBAP_VAULT=~/olbap-coffre OLBAP_PASSWORD=dev python app.py
-# Windows PowerShell : $env:OLBAP_VAULT="C:\olbap-coffre"; $env:OLBAP_PASSWORD="dev"; python app.py
-python -m unittest -v                               # les tests
+Rien ne tourne tant que tu n'as pas lancé olbap sur une machine de la maison. Le code sur GitHub ne suffit pas.
+
+**1. Installer Python et Git** (une seule fois). Ouvre PowerShell, puis ferme-le et rouvre-le après l'installation :
+
+```powershell
+winget install -e --id Python.Python.3.13
+winget install -e --id Git.Git
 ```
 
-Ouvre ensuite http://localhost:8080. Le nom d'utilisateur demandé n'a pas d'importance : seul le mot de passe est vérifié.
+**2. Récupérer et préparer olbap** (une seule fois) :
+
+```powershell
+cd $HOME
+git clone -b claude/olbap-personal-server-jq1xgd https://github.com/new-olbap/new-olbap
+cd new-olbap\olbap
+py -m venv .venv
+.venv\Scripts\Activate.ps1          # si PowerShell refuse : Set-ExecutionPolicy -Scope CurrentUser RemoteSigned, puis recommence
+pip install -r requirements.txt
+mkdir C:\olbap-coffre
+```
+
+**3. Lancer olbap** (à chaque fois) :
+
+```powershell
+cd $HOME\new-olbap\olbap
+.venv\Scripts\Activate.ps1
+$env:OLBAP_VAULT="C:\olbap-coffre"; $env:OLBAP_PASSWORD="dev"; python app.py
+```
+
+Le terminal affiche les deux adresses à utiliser. Laisse cette fenêtre ouverte : la fermer arrête olbap.
+Si Windows demande d'autoriser Python dans le pare-feu, coche **Réseaux privés** puis valide.
+
+**4. Tester sur le PC** : ouvre `http://localhost:8080`. N'importe quel nom d'utilisateur convient ; le mot de passe est `dev`.
+
+**5. Tester sur le téléphone** : connecte-le **au même Wi-Fi**, pas en 4G/5G. Tape **à la main** l'adresse affichée, par exemple `http://192.168.1.42:8080`, en commençant bien par `http://` et non `https://`. Si le navigateur affiche « site non sécurisé », choisis « Continuer vers le site » : c'est normal tant que HTTPS n'est pas installé (V4).
+
+**Si le téléphone n'arrive pas à se connecter :**
+
+| Symptôme | Cause probable | Solution |
+|---|---|---|
+| Ça ne marche pas non plus sur le PC (`localhost`) | olbap n'est pas lancé | Regarde le message d'erreur dans PowerShell |
+| Ça marche sur le PC mais pas sur le téléphone | pare-feu Windows | Dans PowerShell **ouvert en administrateur** : `New-NetFirewallRule -DisplayName "olbap" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow -Profile Private` |
+| Toujours bloqué | le Wi-Fi du PC est réglé en réseau « Public » | Paramètres → Réseau et Internet → ton Wi-Fi → Type de profil réseau : **Privé** |
+| Toujours bloqué | le téléphone est sur le Wi-Fi invité de la box, qui isole les appareils | Connecte-le au Wi-Fi principal |
+| La page ne charge pas | adresse en `https://`, ou `0.0.0.0` tapé | Tape exactement `http://IP:8080` |
+
+**Lancer les tests :** `python -m unittest -v`. Sous Linux, remplace `.venv\Scripts\Activate.ps1` par `. .venv/bin/activate` et définis les variables ainsi : `OLBAP_VAULT=~/olbap-coffre OLBAP_PASSWORD=dev python app.py`.
 
 ## Installer sur l'ASUS
 
