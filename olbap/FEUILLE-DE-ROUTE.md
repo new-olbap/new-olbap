@@ -1,9 +1,9 @@
 # Feuille de route olbap
 
 Coche les cases au fur et à mesure : GitHub les affiche comme des cases à cocher quand tu modifies ce fichier.
-**Le cap** : un serveur qui garde ton coffre Obsidian, puis un parcours **MLOps** construit sur tes propres idées.
+**Le cap** : apprendre le **MLOps** et la **cybersécurité**. Le ROG est ta machine d'apprentissage. L'ASUS est le serveur qui garde ton coffre et fait tourner ce que tu déploies, et que tu apprends à défendre.
 Les phases 0 à 5 sont détaillées commande par commande. Les phases MLOps (6 à 12) donnent l'objectif, les outils et le critère de réussite ; on les détaillera au moment de les attaquer.
-Les phases 6 et 7 se font **sur le ROG, sans attendre le serveur**.
+La phase R, les phases 6 et 7 et le fil cybersécurité se font **sur le ROG, sans attendre le serveur**.
 
 > ⚠️ Les commandes qui **effacent** des données sont signalées par ⚠️. Relis le nom du disque avant de valider.
 
@@ -185,7 +185,32 @@ Sur iPhone, Syncthing n'existe pas en version gratuite. olbap, déjà prêt, jou
 
 ---
 
-# Le parcours MLOps
+## Phase R · Préparer le ROG pour apprendre (dès maintenant)
+
+Le ROG sert à apprendre et à expérimenter. Les essais risqués (attaques, logiciels douteux) se font **dans des machines virtuelles**, jamais directement sur Windows.
+
+**Protéger le ROG d'abord** (il voyage avec toi)
+- [ ] Windows et les pilotes NVIDIA à jour
+- [ ] Activer le chiffrement du disque : Paramètres → Confidentialité et sécurité → **Chiffrement de l'appareil** (ou BitLocker). Noter la clé de récupération dans le gestionnaire de mots de passe
+- [ ] Installer un gestionnaire de mots de passe (Bitwarden ou KeePassXC)
+- [ ] Activer la double authentification sur GitHub et sur ta boîte mail : tu y publieras du code
+
+**Outils MLOps**
+- [ ] WSL2, un vrai Linux (Ubuntu) dans Windows. Dans PowerShell administrateur : `wsl --install`, puis redémarrer. Tu pratiques Linux tous les jours sans attendre l'ASUS
+- [ ] Dans WSL, `nvidia-smi` doit afficher la RTX. N'installe **pas** de pilote NVIDIA dans WSL : celui de Windows suffit
+- [ ] VS Code avec les extensions WSL et Python
+- [ ] Docker Desktop (moteur WSL2), puis tester avec `docker run hello-world`
+- [ ] Ollama pour Windows
+
+**Laboratoire de cybersécurité**
+- [ ] VirtualBox ou VMware Workstation (gratuit pour un usage personnel)
+- [ ] Une VM **Kali Linux** (l'attaquant) et une VM **volontairement vulnérable** (Metasploitable 2 ou DVWA, la cible)
+- [ ] Les relier par un réseau **« privé hôte »** (host-only), jamais en accès par pont : la cible vulnérable ne doit pas être visible de ta box
+- [ ] Prendre un **instantané** (snapshot) de chaque VM propre, pour revenir en arrière après chaque exercice
+
+> Règle d'or : n'attaque que tes propres machines ou des plateformes prévues pour ça. Ailleurs, c'est illégal (articles 323-1 et suivants du Code pénal), même « pour tester ».
+
+# Le parcours MLOps (avec la sécurité à chaque étape)
 
 Le fil rouge : **un modèle qui range automatiquement tes idées par projet** (FLO, Roblox, Cours, Serveur, Perso…).
 Tu le construis, tu le mesures, tu le déploies, tu le surveilles. Ce sont exactement les étapes du métier, sur tes propres données.
@@ -197,6 +222,7 @@ Astuce : en écrivant tes idées sous la forme `FLO : …` ou `Roblox : …`, tu
 - **Objectif** : prédire le projet d'une idée à partir de son texte
 - **Outils** : Python, pandas, scikit-learn (TF-IDF + régression logistique), VS Code
 - **Tu apprends** : préparer un jeu de données, séparer entraînement et test, comparer à un modèle de référence naïf, mesurer (exactitude, F1, matrice de confusion), repérer le sur-apprentissage
+- **Sécurité** : un fichier de modèle `pickle`/`joblib` **exécute du code** quand on le charge. Dans ta VM, fabrique un modèle piégé qui crée un fichier à l'ouverture, puis ne charge plus jamais un modèle d'origine inconnue
 - [ ] Rassembler au moins 100 idées étiquetées. Au début, complète-les avec des idées fictives et marque-les comme telles
 - [ ] `train.py` : même données + même graine aléatoire = même résultat (reproductibilité)
 - [ ] **Réussite** : le modèle bat nettement le modèle naïf (« toujours répondre le projet le plus fréquent »), et tu sais expliquer ses erreurs
@@ -206,6 +232,7 @@ Astuce : en écrivant tes idées sous la forme `FLO : …` ou `Roblox : …`, tu
 - **Objectif** : ne plus jamais perdre « quel réglage donnait le meilleur score ? »
 - **Outils** : MLflow (suivi des expériences, registre de modèles)
 - **Tu apprends** : enregistrer paramètres, métriques et modèles ; comparer des essais ; versionner un modèle (« v3 en production »)
+- **Sécurité** : MLflow n'a pas de mot de passe par défaut. Garde-le sur ta machine ou derrière le pare-feu, et jamais exposé à Internet
 - [ ] Chaque entraînement est enregistré dans MLflow
 - [ ] Comparer au moins 3 approches et promouvoir la meilleure dans le registre
 - [ ] **Réussite** : tu retrouves en 30 secondes le score, les données et le code de n'importe quel essai passé
@@ -215,6 +242,7 @@ Astuce : en écrivant tes idées sous la forme `FLO : …` ou `Roblox : …`, tu
 - **Objectif** : le modèle tourne en service, 24 h/24
 - **Outils** : Docker, Docker Compose, une petite API Python (Flask, que tu connais déjà, ou FastAPI)
 - **Tu apprends** : images, conteneurs, volumes, ports, redémarrage automatique, bilan de santé
+- **Sécurité** : conteneurs sans droits root, pas de `--privileged`, images analysées avec Trivy. Piège classique : les ports publiés par Docker **contournent ufw**, alors attache-les à une adresse précise (`127.0.0.1:5000:5000`). Être dans le groupe `docker` revient à être root
 - [ ] Installer Docker sur l'ASUS : `sudo apt install -y docker.io docker-compose`
 - [ ] Serveur MLflow en conteneur sur l'ASUS, avec ses données sur le disque externe
 - [ ] API `/predict` en conteneur, qui charge le modèle « production » depuis MLflow
@@ -226,6 +254,7 @@ Astuce : en écrivant tes idées sous la forme `FLO : …` ou `Roblox : …`, tu
 - **Objectif** : chaque modification est vérifiée automatiquement
 - **Outils** : GitHub Actions, pytest
 - **Tu apprends** : intégration continue, « porte de qualité », construction automatique d'images Docker
+- **Sécurité** : secrets rangés dans GitHub (jamais dans le code), gitleaks pour détecter une clé publiée par erreur, pip-audit et Dependabot pour les dépendances vulnérables
 - [ ] À chaque envoi sur GitHub : tests, entraînement sur un jeu de données fictif figé, évaluation
 - [ ] La modification est refusée si le score F1 descend sous un seuil
 - [ ] **Réussite** : tu casses volontairement le modèle, et GitHub bloque la modification
@@ -235,6 +264,7 @@ Astuce : en écrivant tes idées sous la forme `FLO : …` ou `Roblox : …`, tu
 - **Objectif** : savoir quand le modèle se trompe de plus en plus
 - **Outils** : journal des prédictions, corrections faites depuis olbap, tableau de bord (Grafana plus tard, si tu veux)
 - **Tu apprends** : boucle de retour, dérive des données (tes nouvelles idées ne ressemblent plus aux anciennes), réentraînement déclenché par une mesure
+- **Sécurité** : les mêmes journaux servent à repérer les attaques (échecs de connexion, appels anormaux). Empoisonnement des données : de fausses idées en masse peuvent fausser le modèle, d'où l'authentification et des limites de débit
 - [ ] Chaque prédiction est enregistrée, et tu peux la corriger (`/tag` par exemple)
 - [ ] Précision calculée chaque semaine sur tes corrections
 - [ ] **Réussite** : quand la précision passe sous un seuil, un réentraînement se lance, est évalué, puis promu seulement s'il fait mieux
@@ -244,6 +274,7 @@ Astuce : en écrivant tes idées sous la forme `FLO : …` ou `Roblox : …`, tu
 - **Objectif** : `/ia` répond à partir de tes notes, en citant ses sources
 - **Outils** : Ollama sur le ROG (RTX 5090), un petit modèle sur l'ASUS en secours, des embeddings pour la recherche
 - **Tu apprends** : RAG (récupérer puis générer), jeux d'évaluation, compromis qualité/vitesse/mémoire
+- **Sécurité** : injection de consignes (une note qui contient « ignore tes instructions… »), permissions appliquées **avant** la recherche, Ollama jamais exposé (son API n'a pas de mot de passe)
 - [ ] 20 questions de test avec leurs notes de référence (notes fictives pour GitHub)
 - [ ] Mesurer : sources retrouvées, qualité des réponses, temps de réponse, mémoire vidéo. Résultats dans MLflow
 - [ ] Comparer petit modèle sur l'ASUS et grand modèle sur le ROG
@@ -253,7 +284,30 @@ Astuce : en écrivant tes idées sous la forme `FLO : …` ou `Roblox : …`, tu
 
 - [ ] Un dépôt GitHub dédié au projet, avec des données fictives
 - [ ] README : schéma, résultats chiffrés, ce qui a échoué et pourquoi
-- [ ] Audit de sécurité : qui peut lire quoi, ports ouverts, secrets
+- [ ] Audit de sécurité : qui peut lire quoi, ports ouverts, secrets, modèle de menaces
+- [ ] Rapport de test d'intrusion de ton propre projet (fil cybersécurité, étape 6)
+
+---
+
+## Fil cybersécurité (en parallèle, sur le ROG)
+
+À avancer en même temps que le MLOps, par exemple une séance cyber pour deux séances MLOps.
+
+1. **Linux en ligne de commande** : OverTheWire **Bandit** (gratuit, en SSH depuis WSL). Fichiers, droits, processus, réseau
+   - [ ] Niveaux 0 à 20
+2. **Réseau** : Wireshark sur ton propre trafic, `nmap` sur **ton** réseau local
+   - [ ] Dresser la carte de ta maison : quels appareils, quels ports ouverts, lesquels sont inutiles
+3. **Web** : PortSwigger **Web Security Academy** (gratuit) et **Root-Me** (français, gratuit)
+   - [ ] Injection SQL, XSS, CSRF, contrôle d'accès cassé : les failles dont olbap se protège déjà, maintenant vues côté attaquant
+4. **Laboratoire** : depuis Kali, attaquer la VM vulnérable
+   - [ ] Reconnaissance, exploitation, puis rapport écrit : ce que tu as trouvé et comment le corriger
+5. **Défense de l'ASUS** (une fois installé)
+   - [ ] Audit avec `lynis audit system` : noter le score, corriger, refaire l'audit
+   - [ ] fail2ban sur SSH et olbap, lecture des journaux avec `journalctl`
+6. **Tester ton propre projet** : une copie d'olbap dans le laboratoire
+   - [ ] Force brute sur le mot de passe, tentative de CSRF, note piégée contenant du HTML
+   - [ ] Corriger ce qui cède, puis écrire le rapport (il ira dans ton portfolio)
+7. **Plus tard** : parcours TryHackMe (Pre Security, puis SOC Level 1 ou Jr Penetration Tester), CTF en équipe
 
 ---
 
