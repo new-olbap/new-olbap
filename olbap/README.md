@@ -4,7 +4,7 @@ Mon serveur personnel et son terminal web : capturer une idée, retrouver une no
 
 **Version actuelle : V1, la boîte à idées** (`/info`, `/i`, `/s`).
 
-> **Nouveau cap (décembre 2026)** : olbap reste l'outil de capture et de recherche depuis l'iPhone. Le coffre se synchronise avec le ROG grâce à Syncthing (le partage Samba devient facultatif), et la suite est un parcours MLOps. Tout est dans [FEUILLE-DE-ROUTE.md](FEUILLE-DE-ROUTE.md). Les mentions V2 à V5 ci-dessous correspondent à l'ancien plan.
+> **Nouveau cap (décembre 2026)** : olbap reste l'outil de capture et de recherche depuis l'iPhone. Le coffre se synchronise avec le ROG grâce à Syncthing (le partage Samba devient facultatif), et la suite est un parcours **MLOps et cybersécurité** : [FEUILLE-DE-ROUTE.md](FEUILLE-DE-ROUTE.md). L'installation du serveur est détaillée dans [INSTALL-SERVEUR.md](INSTALL-SERVEUR.md). Les mentions V2 à V5 ci-dessous correspondent à l'ancien plan.
 
 ## Les deux machines
 
